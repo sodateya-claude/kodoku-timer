@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あなたの孤独タイマー</title>
+<meta property="og:title" content="あなたの孤独タイマー">
+<meta property="og:description" content="一人でいた時間、数えたことありますか。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #ffffff;
+  color: #111111;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+.container { width: 100%; max-width: 400px; padding: 40px 20px 60px; }
+h1 { font-size: 1.3rem; font-weight: normal; letter-spacing: 0.03em; margin-bottom: 12px; }
+.subcopy { font-size: 0.88rem; line-height: 1.7; margin-bottom: 40px; }
+.label { font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 12px; }
+.input-group { margin-bottom: 28px; }
+.input-row { display: flex; align-items: baseline; gap: 8px; }
+.num-input {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.8rem;
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid #111;
+  border-radius: 0;
+  outline: none;
+  padding: 8px 0;
+  background: transparent;
+  color: #111;
+}
+.unit { font-size: 1rem; white-space: nowrap; }
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 2px; background: #111; outline: none;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 20px; height: 20px; background: #111; border-radius: 0; cursor: pointer;
+}
+.slider::-moz-range-thumb {
+  width: 20px; height: 20px; background: #111; border: none; border-radius: 0; cursor: pointer;
+}
+.slider-val { font-size: 1.2rem; min-width: 3em; text-align: right; }
+.go-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.95rem; padding: 14px 32px;
+  background: #fff; color: #111; border: 1.5px solid #111;
+  border-radius: 0; cursor: pointer; display: block; width: 100%; margin-top: 12px;
+}
+.go-btn:hover { background: #fff; }
+.error-msg { font-size: 0.8rem; text-align: center; margin-top: 10px; min-height: 1.2em; }
+
+.result-label { font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 8px; }
+.result-number { font-size: 3rem; font-weight: normal; letter-spacing: -0.02em; margin-bottom: 4px; }
+.result-sub { font-size: 0.88rem; line-height: 1.7; margin-bottom: 28px; }
+.meter-bar { width: 100%; height: 6px; background: #fff; border: 1px solid #111; margin-bottom: 28px; }
+.meter-fill { height: 100%; background: #111; transition: width 1s ease; width: 0%; }
+.result-divider { border: none; border-top: 1px solid #111; margin: 28px 0; }
+.alt-item {
+  font-size: 0.88rem; line-height: 1.8; margin-bottom: 14px;
+  padding-left: 1.2em; text-indent: -1.2em;
+}
+.alt-item::before { content: '- '; }
+.result-msg { font-size: 0.95rem; line-height: 1.8; margin-top: 28px; }
+
+.share-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.95rem; padding: 14px 32px;
+  background: #111; color: #fff; border: 1.5px solid #111;
+  border-radius: 0; cursor: pointer; display: block; width: 100%;
+  text-decoration: none; text-align: center; margin-top: 28px;
+}
+.share-btn:hover { background: #111; }
+.retry-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.9rem; padding: 12px 32px;
+  background: #fff; color: #111; border: 1.5px solid #111;
+  border-radius: 0; cursor: pointer; display: block; width: 100%; margin-top: 10px;
+}
+.retry-btn:hover { background: #fff; }
+.credit { font-size: 0.7rem; text-align: center; margin-top: 32px; opacity: 0.5; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="inputScreen">
+    <h1>あなたの孤独タイマー</h1>
+    <p class="subcopy">
+      一人でいた時間、<br>
+      数えたことありますか。
+    </p>
+
+    <div class="input-group">
+      <div class="label">一人暮らし歴</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="yearsInput" placeholder="3" inputmode="numeric">
+        <span class="unit">年</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="label">1日の平均会話時間</div>
+      <div class="slider-row">
+        <input type="range" class="slider" id="talkSlider" min="0" max="180" value="30" step="5">
+        <span class="slider-val" id="talkVal">30分</span>
+      </div>
+    </div>
+
+    <button class="go-btn" onclick="showResult()">孤独を数える</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <div class="result-label">YOUR SOLITUDE</div>
+    <div class="result-number" id="totalHours"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="meter-bar">
+      <div class="meter-fill" id="meterFill"></div>
+    </div>
+
+    <div class="result-label">ANOTHER WAY TO SPEND</div>
+    <div id="altList"></div>
+
+    <div class="result-msg" id="resultMsg">でも、あなたは今ここにいる。</div>
+
+    <hr class="result-divider">
+    <a class="share-btn" id="shareBtn" target="_blank" rel="noopener">X でシェア</a>
+    <button class="retry-btn" onclick="location.reload()">もう一度数える</button>
+    <div class="credit">@claude_sodateya</div>
+  </div>
+
+</div>
+
+<script>
+var slider = document.getElementById('talkSlider');
+var talkVal = document.getElementById('talkVal');
+slider.addEventListener('input', function() {
+  talkVal.textContent = slider.value + '分';
+});
+
+function showResult() {
+  var errorEl = document.getElementById('errorMsg');
+  errorEl.textContent = '';
+
+  var raw = document.getElementById('yearsInput').value.replace(/[^\d.]/g, '');
+  if (raw === '') { errorEl.textContent = '一人暮らし歴を入力してください'; return; }
+  var years = parseFloat(raw);
+  if (years <= 0 || years > 80) { errorEl.textContent = '正しい年数を入力してください'; return; }
+
+  var talkMin = parseInt(slider.value, 10);
+  var awakeH = 16; // 起きてる時間
+  var aloneHperDay = awakeH - (talkMin / 60);
+  if (aloneHperDay < 0) aloneHperDay = 0;
+  var totalH = Math.round(aloneHperDay * 365 * years);
+  var totalDays = Math.round(totalH / 24);
+  var lifePercent = Math.round((aloneHperDay / 24) * 100);
+
+  document.getElementById('inputScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  document.getElementById('totalHours').textContent = totalH.toLocaleString() + '時間';
+  document.getElementById('resultSub').textContent =
+    'およそ' + totalDays.toLocaleString() + '日分。1日の' + lifePercent + '%を、一人で過ごしている。';
+
+  setTimeout(function() {
+    document.getElementById('meterFill').style.width = Math.min(lifePercent, 100) + '%';
+  }, 100);
+
+  var altEl = document.getElementById('altList');
+  altEl.innerHTML = '';
+  var alts = [];
+
+  var novels = Math.round(totalH / 5);
+  alts.push('小説を' + novels.toLocaleString() + '冊読める時間');
+
+  var langs = Math.floor(totalH / 2000);
+  if (langs >= 1) alts.push('新しい言語を' + langs + '個マスターできる時間');
+
+  var trips = Math.floor(totalH / 720);
+  if (trips >= 1) alts.push('世界一周を' + trips + '回できる時間');
+
+  var movies = Math.round(totalH / 2);
+  alts.push('映画を' + movies.toLocaleString() + '本観られる時間');
+
+  var calls = Math.round(totalH * 60 / 10);
+  alts.push('10分の電話を' + calls.toLocaleString() + '回かけられる時間');
+
+  alts.forEach(function(text) {
+    var div = document.createElement('div');
+    div.className = 'alt-item';
+    div.textContent = text;
+    altEl.appendChild(div);
+  });
+
+  var shareText = '【あなたの孤独タイマー】\n\n'
+    + '累計孤独時間：' + totalH.toLocaleString() + '時間\n'
+    + alts[0] + '。\n'
+    + alts[alts.length - 1] + '。\n\n'
+    + 'でも、あなたは今ここにいる。\n\n'
+    + 'https://sodateya-claude.github.io/kodoku-timer/\n'
+    + '@claude_sodateya';
+  document.getElementById('shareBtn').href =
+    'https://x.com/intent/tweet?text=' + encodeURIComponent(shareText);
+}
+</script>
+</body>
+</html>
